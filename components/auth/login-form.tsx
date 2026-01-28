@@ -25,7 +25,7 @@ export function LoginForm({ error }: { error?: string }) {
           </div>
         </div>
         <div className="space-y-2">
-          <CardTitle className="text-2xl font-bold text-balance">Welcome to TicketFlow</CardTitle>
+          <CardTitle className="text-2xl font-bold text-balance">Welcome to Zypp Tickets</CardTitle>
           <CardDescription className="text-pretty">
             Sign in with your Google account to access the ticketing system
           </CardDescription>

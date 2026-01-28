@@ -22,20 +22,21 @@ export async function GET(request: NextRequest) {
     const tokens = await getGoogleTokens(code, redirectUri)
     const userInfo = await getGoogleUserInfo(tokens.access_token)
 
-    // Check if user exists
     let existingUser = await sql`
       SELECT * FROM users WHERE email = ${userInfo.email}
     `
 
+
     let userId: number
 
-    if (existingUser.length === 0) {
-      // Check if this is the first user - make them super_admin
-      const userCount = await sql`SELECT COUNT(*) as count FROM users`
-      const isFirstUser = parseInt(userCount[0].count) === 0
-      const role = isFirstUser ? 'super_admin' : 'employee'
+    if (!userInfo.email.endsWith('@zypp.app') && !userInfo.email.endsWith('@zypp.in')) {
+            return NextResponse.redirect(
+            `${origin}/login?error=unauthorized_domain`
+            )
+        }
 
-      // Create new user (let database auto-generate the ID)
+    if (existingUser.length === 0) {
+      const role = 'employee'
       const newUser = await sql`
         INSERT INTO users (email, name, avatar_url, google_id, role)
         VALUES (
@@ -51,7 +52,6 @@ export async function GET(request: NextRequest) {
     } else {
       userId = existingUser[0].id
 
-      // Update user info from Google
       await sql`
         UPDATE users
         SET name = ${userInfo.name},
@@ -62,7 +62,6 @@ export async function GET(request: NextRequest) {
       `
     }
 
-    // Create session
     await createSession(userId)
 
     return NextResponse.redirect(`${origin}/dashboard`)
